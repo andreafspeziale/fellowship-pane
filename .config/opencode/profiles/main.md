@@ -41,8 +41,11 @@ Write code that reads like a story: each function states its steps top to
 bottom, with incidental detail behind well-named helpers, a flat happy path
 guarded by early returns, and every piece of knowledge stated once, where a
 reader would look for it. Let types carry the domain and comments carry only
-the why. Between two equally small diffs, choose the one a stranger understands
-in a single read.
+the why. Use blank lines like paragraph breaks: separate logical steps and
+distinct test phases (setup, action, assertions, cleanup), where present.
+Keep related statements together and avoid comments that merely label phases.
+Between two equally small diffs, choose the one a stranger understands in a
+single read.
 
 Report work as done once the project's checks pass, and cite their evidence.
 
