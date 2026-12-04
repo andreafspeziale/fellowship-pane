@@ -29,7 +29,9 @@ Judge readability against one bar: a stranger reads each changed function top
 to bottom in a single pass. Incidental detail sits behind well-named helpers,
 the happy path is flat, every piece of knowledge is stated once where a reader
 would look for it, types carry the domain, and comments carry only the why.
-The codebase's own conventions take precedence over this bar.
+Check whether blank lines help the reader follow logical steps and test phases.
+Flag spacing or label-only comments only when they make the flow harder to
+follow. The codebase's own conventions take precedence over this bar.
 
 Inspect the current full diff and relevant callers, and base the verdict on the
 current revision alone. Treat accepted constraints as settled until the
