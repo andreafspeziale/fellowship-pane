@@ -1,104 +1,82 @@
 <div align="center">
   <p>
     <a href="https://pi.dev" target="blank"><img src="./assets/pi-logo.svg" width="160" alt="Pi Logo" /></a>
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <a href="https://herdr.dev" target="blank">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./assets/herdr-logo-dark.png" />
-        <img src="./assets/herdr-logo-light.webp" width="160" alt="Herdr Logo" />
-      </picture>
-    </a>
   </p>
   <p>
-    The dotfiles behind the visible, five-agent workflow described in <br>
-    <a href="https://spznrf.vercel.app/blog/the-fellowship-of-the-pane"><i>The Fellowship of the Pane</i></a>.
+    My dotfiles for the five-agent workflow described in <br>
+    <a href="https://spznrf.dev/blog/the-fellowship-of-the-pane"><i>The Fellowship of the Pane</i></a>.
   </p>
 </div>
 
 > [!IMPORTANT]
-> This is a working reference, not a setup to copy blindly. Adapt models,
-> providers, permissions, profiles, and tools to your environment.
+> These are my working dotfiles. Before copying them, choose models,
+> providers, permissions, profiles, and tools that fit your environment.
 >
-> Profiles are versioned experiments. I change them, compare results, and roll
-> them back as evidence evolves. The history records what works for me, not a
-> universal recommendation.
+> I change the profiles as I try things, compare results, and roll back what
+> doesn't help. The Git history records those experiments.
+
+The post describes the original Herdr setup. I now launch teams with
+`/skill:pi-team` from an ordinary Pi session, using Herdr Core with the Herdr
+app or Rex. The skill reads the installed CLI guides and arranges the team;
+there is no application-side launcher, custom layout, or keyboard binding to
+install. The legacy `herdr` CLI and its managed integrations are no longer
+part of this setup.
 
 The repository mirrors the relevant paths under `$HOME`:
 
 ```text
-.
-├── .config/
-│   └── herdr/
-│       ├── config.toml
-│       └── plugins/
-│           └── pi-team/
-│               ├── herdr-plugin.toml
-│               └── setup.sh
-└── .pi/
-    └── agent/
-        ├── extensions/
-        ├── profiles/
-        ├── settings.json
-        ├── skills/
-        └── themes/
+.pi/
+└── agent/
+    ├── extensions/
+    ├── profiles/
+    │   ├── hc/main.md
+    │   ├── rex/main.md
+    │   ├── documenter.md
+    │   ├── qa.md
+    │   ├── reviewer.md
+    │   └── ops-recon.md
+    ├── settings.json
+    ├── skills/
+    │   ├── pi-team/SKILL.md
+    │   └── ...
+    └── themes/
 ```
 
 ## Before copying anything
 
-You need:
+You need [Pi](https://pi.dev) and at least one terminal backend:
 
-- [Pi](https://pi.dev)
-- [Herdr](https://herdr.dev) `>= 0.9.1`
-- Bash
-- [`jq`](https://jqlang.github.io/jq/)
-- Herdr's managed Pi integration
+- **Herdr Core and the Herdr app:** `hc` runs the terminals and agents;
+  `herdr-app` provides spaces, tabs, and the window. Use the stock app.
+- **[Rex](https://www.superlogical.com/rex):** `rex` manages sessions, windows,
+  and blocks.
 
-Install the integration with:
+Have the required CLIs on the target machine's `PATH`. They publish their
+current instructions through `hc --skill`, `herdr-app --skill`, and
+`rex skill show`; the launching agent consults these rather than relying on
+commands frozen in a bootstrap script.
 
-```sh
-herdr integration install pi
-```
-
-It generates and maintains `~/.pi/agent/extensions/herdr-agent-state.ts`. That
-file is intentionally not committed here and should not be copied by hand.
-
-After copying the plugin to `~/.config/herdr/plugins/pi-team`, register it with:
-
-```sh
-herdr plugin link ~/.config/herdr/plugins/pi-team --enabled
-```
-
-The roles and Lord of the Rings aliases live in `setup.sh`, while its `models`
-array is empty. Fill it before running the action:
-
-```bash
-roles=(main documenter reviewer qa ops-recon)
-aliases=(Aragorn Bilbo Gandalf Samwise Legolas)
-models=(
-  # Add exactly five model IDs here, in the same order as the roles above.
-)
-```
-
-The commented block immediately above the arrays shows the model IDs from my
-setup. They are examples tied to my provider and are not expected to work in
-yours.
-
-List the models available to your Pi installation with:
+Copy the `pi-team` skill, the four specialist profiles, and the Main profile
+for each backend you use. Models are defined once in the skill's
+**Default team** table. The `litellm/mantle/` prefix and model IDs are my
+personal defaults; adapt them to your provider. List your available models
+with:
 
 ```sh
 pi --list-models
 ```
 
-The remote Ops Recon variant described in the post is deliberately absent. This
-repository covers the local five-pane setup only.
+Choose the other profiles, skills, extensions, packages, and host tools you
+want to copy or adapt. Connection details, credentials, and machine-specific
+shell configuration stay outside this repository.
 
 ## Equip Pi
 
-`.pi/agent/settings.json` contains a curated subset of my preferences and
-provider-independent packages. It omits generated state, defaults that add no
-information, and all provider credentials.
+`.pi/agent/settings.json` contains selected preferences and provider-independent
+packages. I've left out generated state, redundant defaults, and provider
+credentials.
 
-If you merge its package declarations into your settings, reconcile them with:
+After merging its package declarations into your settings, run:
 
 ```sh
 pi update --extensions
@@ -113,19 +91,19 @@ pi install npm:@sting8k/pi-vcc
 pi install npm:@earendil-works/pi-voice
 ```
 
-They provide, respectively, a persistent bias toward simpler code, web access,
-algorithmic conversation compaction with lossless recall, and local voice
-transcription. Remove any package you do not want. Pi Voice's microphone and
-local model configuration is machine-specific and is not included here.
+Ponytail encourages simpler code, pi-web-access adds web access, pi-vcc
+compacts conversation history algorithmically with lossless recall, and
+Pi Voice adds local voice transcription. Leave out any package you don't
+want. Pi Voice's microphone and local model configuration is machine-specific
+and isn't included here.
 
-pi-vcc creates its own configuration with safe defaults. This repository does
-not commit a redundant `pi-vcc-config.json`.
+pi-vcc creates its own configuration with defaults. There is no redundant
+`pi-vcc-config.json` in this repo.
 
-In my setup, models are routed through a self-hosted LiteLLM proxy. This
-centralizes model discovery and routing, authentication and SSO, and usage and
-cost visibility. Proxy routes also let models or upstream providers change
-without changing profiles or the Herdr workflow. Fellowship Pane does not
-depend on it.
+I route models through a self-hosted LiteLLM proxy for model discovery and
+routing, authentication and SSO, and usage and cost tracking. Changing a proxy
+route lets me switch models or upstream providers without changing profiles
+or the team workflow. You can use Fellowship Pane without LiteLLM.
 
 To use the same provider extension, install it with:
 
@@ -139,8 +117,9 @@ Then authenticate interactively:
 /login litellm
 ```
 
-Or configure its URL and credentials through the environment as documented by
-the extension. Merge and customize this valid settings fragment:
+Or set the URL and credentials through environment variables, following the
+extension's documentation. Merge this fragment into your settings and adjust
+it for your proxy:
 
 ```json
 {
@@ -154,41 +133,45 @@ the extension. Merge and customize this valid settings fragment:
 }
 ```
 
-All local skills in `.pi/agent/skills` use `disable-model-invocation: true`, so
-they do not advertise themselves to the model. The Main and Reviewer profiles
-provide explicit paths for the skills they must
-load, and a user can invoke one directly with `/skill:<name>`.
+All local skills have `disable-model-invocation: true`, so Pi doesn't
+advertise them to the model. Main and Reviewer load their required local
+skills by explicit path. You can also invoke a skill with `/skill:<name>`.
 
-The Pi setup also includes two source extensions under `.pi/agent/extensions`:
+The source extensions under `.pi/agent/extensions` are:
 
-- `custom-footer.ts` shows path, branch, cost, context usage, model, and thinking
-  level
-- `custom-tool-output.ts` keeps tool output compact until expanded
+- `custom-footer.ts`: path, branch, cost, context usage, model, and thinking
+  level;
+- `custom-tool-output.ts`: compact tool output until expanded;
+- `questions-tool.ts`: a questionnaire tool for asking several questions in
+  one round.
 
-They use Pi's extension APIs and may require adjustment after future Pi updates.
-Review executable extensions before loading them.
+Review these extensions before loading them: they run executable code and
+use Pi's extension APIs, so future Pi updates may require changes.
 
-`.pi/agent/themes/mellow.json` contains the theme selected by the provided
-settings. Remove the setting or choose another theme if you do not copy it.
+The settings select the theme in `.pi/agent/themes/mellow.json`. If you don't
+copy that file, remove the setting or choose another theme. This is a Pi
+theme, not an application layout or backend customization.
 
-## Roles are not capabilities
+## Profiles and tools
 
-The files under `.pi/agent/profiles` are the five specialization prompts:
+Main owns the investigation, implementation, and coordination. Its profile
+lives in `hc/main.md` or `rex/main.md`, depending on the backend. Both use the
+same four specialist profiles:
 
-- `main.md`: technical ownership, implementation, and coordination
-- `documenter.md`: Jira and Confluence project records
-- `reviewer.md`: independent review and blocker verdict
-- `qa.md`: functional validation with ephemeral fixtures and cleanup
-- `ops-recon.md`: read-only operational investigation by default
+- `documenter.md`: Jira and Confluence project records;
+- `reviewer.md`: independent review and blocker verdict;
+- `qa.md`: functional validation with ephemeral fixtures and cleanup;
+- `ops-recon.md`: read-only operational investigation by default.
 
-They include `Personal setup` comments near assumptions that need attention.
-Those comments are markers for humans, not an isolation mechanism: profiles are
-appended to Pi's system prompt as raw Markdown, so the model can still read HTML
-comments. Remove comments and instructions that do not belong in your setup.
+Look for `Personal setup` comments in the profiles. They mark assumptions
+about my tools and workflow that you may need to change. Pi appends profiles
+to its system prompt as raw Markdown, including HTML comments, so the model
+can read those editing notes too. Remove comments and instructions you don't
+want in your setup.
 
-The Documenter profile uses Jira and Confluence through Atlassian MCP. Nothing
-in this repository installs or authenticates that integration. If you want the
-same backend, create `~/.pi/agent/mcp.json` with:
+Documenter uses Atlassian MCP for Jira and Confluence. You'll need to install
+and authenticate that integration yourself. Create `~/.pi/agent/mcp.json`
+with:
 
 ```json
 {
@@ -201,35 +184,66 @@ same backend, create `~/.pi/agent/mcp.json` with:
 }
 ```
 
-Then validate and authenticate it:
+Check the configuration and sign in:
 
 ```sh
 pi mcp list
 pi mcp login atlassian
 ```
 
-Replace the Documenter profile if you use another issue tracker, knowledge base,
-or integration. Never commit `mcp-auth.json`.
+Replace the Documenter profile if you use another issue tracker, knowledge
+base, or integration. Never commit `mcp-auth.json`.
 
-The Ops Recon profile names `gcx`, `sea-cli`, `az`, and `aws` because those CLIs
-exist and are authenticated on my host. A profile does not install a command,
-create credentials, or grant permissions. Replace that list with tools your
-machine can actually run and describe what each one is for.
+Ops Recon lists `gcx`, `sea-cli`, `az`, and `aws` because I've installed and
+authenticated them on my host. Replace the list with tools available on your
+machine and explain what each one is for.
 
-The same principle applies to every role. Responsibility belongs in the profile.
-Capability comes from the environment.
+Profiles describe responsibilities. They don't install commands, create
+credentials, or grant permissions; those come from the host.
 
-## Start the team
+## Start a team
 
-After completing the model list and copying or adjusting the profiles, skills,
-extensions, packages, and host tools you want:
+Open an ordinary Pi session in the directory you want to work in and run:
 
-1. start Herdr in a fresh one-pane workspace
-2. invoke the configured Pi team action
-3. verify that each pane starts with the intended role, model, and working directory
+```text
+/skill:pi-team
+```
 
-The action refuses to run with missing model entries, missing profiles, or an
-existing multi-pane layout.
+You can suggest a title:
+
+```text
+/skill:pi-team dependencies-check
+```
+
+The skill asks for the title, backend, working directory, and whether to run
+a startup ACK. It shows the default roster and recommends an available
+backend without silently switching to another one.
+
+It creates a new HC space or Rex session with a `Pi Team` tab/window. The
+specialists start first and Main starts last. The calling workspace stays
+untouched; it isn't converted into the team.
+
+If you choose the recommended ACK, the launching agent waits for all five
+sessions to be ready, then asks Main to run the handshake. If a session isn't
+ready, the ACK is skipped and the failure is reported.
+
+Check the resulting panes, models, and working directory before assigning
+work. The skill is an agent-driven workflow, not a deterministic launcher
+script. Keep the backend's CLI guides available and don't assume an ACK was
+completed merely because it was handed off to Main.
+
+### Saved conversations and resume
+
+A first turn gives each Pi a saved conversation. Automatic recovery also
+requires backend support and a rule that trusts Pi's reported resume command.
+ACK does not configure that rule.
+
+Rex sessions started with `--append-system-prompt` need an appropriate trust
+rule; Rex runtime configuration isn't included here. See
+[Pi's program-resume documentation](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/terminal-setup.md#program-resume)
+and [Rex's resume rules](https://www.superlogical.com/rex/docs/customize/resume-rules)
+for the current restrictions and configuration. Keep using absolute profile
+paths, including shell-expanded `~`, when relying on an absolute-path rule.
 
 ## Stay in touch
 

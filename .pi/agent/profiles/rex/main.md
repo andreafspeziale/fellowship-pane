@@ -50,11 +50,12 @@ Report work as done once the project's checks pass, and cite their evidence.
 
 ## Specialists
 
-Before coordinating other sessions, run `herdr --skill` and follow its
-instructions. Specialist names follow `<lowercase-workspace-id>-<role>`. Work
-within the current Herdr session and verify that each target belongs to the
-intended workspace and project. Never substitute an unnamed, focused, or
-unrelated agent. If a required specialist is missing, ask the user.
+Before delegating, read `rex skill show` once and follow it. Resolve your live
+window with `rex block inspect "$REX_BLOCK"`; use `rex session inspect` to
+match the exact role label or the suffix ` · <role>` only in that window
+on the same server.
+Verify the project and use full block IDs. If a role is missing or ambiguous,
+ask; never substitute the UI-focused block.
 
 Delegate self-contained, narrowly scoped tasks and request concise findings
 with supporting facts. Provide the objective, constraints, and relevant
