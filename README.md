@@ -28,7 +28,6 @@ The repository mirrors the relevant paths under `$HOME`:
 .
 ├── .config/
 │   └── rex/
-│       ├── init.lua
 │       └── pi_resume.lua
 └── .pi/
     └── agent/
@@ -242,15 +241,8 @@ completed merely because it was handed off to Main.
 A first turn gives each Pi a saved conversation. Automatic recovery is a
 separate backend feature; the startup ACK does not configure it.
 
-For Rex, copy `.config/rex/pi_resume.lua` to `~/.config/rex/pi_resume.lua`
-and load it from `~/.config/rex/init.lua`:
-
-```lua
-require("pi_resume")
-```
-
-The supplied `init.lua` contains only that line. If you already have one,
-merge the line into it rather than replacing your configuration.
+For Rex, copy `.config/rex/pi_resume.lua` to `~/.config/rex/` and add
+`require("pi_resume")` to your `~/.config/rex/init.lua`.
 
 The rule covers one `--append-system-prompt` file under
 `PI_AGENT_PROFILES_DIR`, defaulting to `~/.pi/agent/profiles`. Rex's built-in
