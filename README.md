@@ -25,21 +25,26 @@ part of this setup.
 The repository mirrors the relevant paths under `$HOME`:
 
 ```text
-.pi/
-└── agent/
-    ├── extensions/
-    ├── profiles/
-    │   ├── hc/main.md
-    │   ├── rex/main.md
-    │   ├── documenter.md
-    │   ├── qa.md
-    │   ├── reviewer.md
-    │   └── ops-recon.md
-    ├── settings.json
-    ├── skills/
-    │   ├── pi-team/SKILL.md
-    │   └── ...
-    └── themes/
+.
+├── .config/
+│   └── rex/
+│       ├── init.lua
+│       └── pi_resume.lua
+└── .pi/
+    └── agent/
+        ├── extensions/
+        ├── profiles/
+        │   ├── hc/main.md
+        │   ├── rex/main.md
+        │   ├── documenter.md
+        │   ├── qa.md
+        │   ├── reviewer.md
+        │   └── ops-recon.md
+        ├── settings.json
+        ├── skills/
+        │   ├── pi-team/SKILL.md
+        │   └── ...
+        └── themes/
 ```
 
 ## Before copying anything
@@ -234,16 +239,37 @@ completed merely because it was handed off to Main.
 
 ### Saved conversations and resume
 
-A first turn gives each Pi a saved conversation. Automatic recovery also
-requires backend support and a rule that trusts Pi's reported resume command.
-ACK does not configure that rule.
+A first turn gives each Pi a saved conversation. Automatic recovery is a
+separate backend feature; the startup ACK does not configure it.
 
-Rex sessions started with `--append-system-prompt` need an appropriate trust
-rule; Rex runtime configuration isn't included here. See
+For Rex, copy `.config/rex/pi_resume.lua` to `~/.config/rex/pi_resume.lua`
+and load it from `~/.config/rex/init.lua`:
+
+```lua
+require("pi_resume")
+```
+
+The supplied `init.lua` contains only that line. If you already have one,
+merge the line into it rather than replacing your configuration.
+
+The rule covers one `--append-system-prompt` file under
+`PI_AGENT_PROFILES_DIR`, defaulting to `~/.pi/agent/profiles`. Rex's built-in
+plain-Pi rule is unchanged. Pi restores the model, thinking level, and name
+from its saved session.
+
+Use an absolute profile path; an unquoted `~` is expanded by the shell.
+Inline prompt text, repeated `--append-system-prompt`, and additional
+resource/restriction flags in the reported command are not covered. See
 [Pi's program-resume documentation](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/terminal-setup.md#program-resume)
 and [Rex's resume rules](https://www.superlogical.com/rex/docs/customize/resume-rules)
-for the current restrictions and configuration. Keep using absolute profile
-paths, including shell-expanded `~`, when relying on an absolute-path rule.
+for the current behavior. The Lua comment links the upstream compatibility
+issue to revisit after updates.
+
+> **Personal setup:** One remote environment I use has shared network storage.
+> For HC resume failures involving unsupported no-replace rename, track
+> [herdr-core #514](https://github.com/herdrdev/herdr-core/pull/514). The fallback
+> was proposed for a CephFS failure; recheck the PR and the installed release
+> before assuming it applies.
 
 ## Stay in touch
 
