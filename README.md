@@ -54,7 +54,7 @@ The repository mirrors the relevant paths under `$HOME`:
 
 ## Before copying anything
 
-You need [Pi](https://pi.dev) and at least one terminal backend:
+For the Pi team, you need [Pi](https://pi.dev) and at least one terminal backend:
 
 - **[Herdr Core](https://herdr.dev/core/) and the [Herdr app](https://herdr.dev/):** `hc` runs the terminals and agents while `herdr-app` provides spaces, tabs, and the window.
 - **[Rex](https://www.superlogical.com/rex):** `rex` manages sessions, windows, and blocks.
@@ -67,10 +67,6 @@ commands frozen in a bootstrap script.
 Copy the `pi-team` skill, the four specialist profiles, and the *Main* profile
 for each backend you use.
 
-For the [OpenCode variant](#opencode-variant), install
-[OpenCode](https://opencode.ai) v2 instead. It delegates to subagents without
-requiring a terminal backend.
-
 Models are defined once in the skill's **Default team** table.
 The `litellm/mantle/` prefix and model IDs are my personal defaults, adapt them to your provider. List your available models with:
 
@@ -81,6 +77,10 @@ pi --list-models
 Choose the other profiles, skills, extensions, packages, and host tools you
 want to copy or adapt. Connection details, credentials, and machine-specific
 shell configuration stay outside this repository.
+
+For the [OpenCode variant](#opencode-variant), install
+[OpenCode](https://opencode.ai) v2 instead. It delegates to subagents without
+requiring a terminal backend.
 
 ## Configuration
 
@@ -311,6 +311,9 @@ issue to revisit after updates.
 Here, one primary agent delegates to four subagents in child sessions rather
 than working alongside four peers in visible panes.
 
+Merge the files you want into `~/.config/opencode`. The configuration enables
+LiteLLM and Ponytail plugins; remove either entry if you don't use it.
+
 - `profiles/main.md` contains *Main*'s profile. Its Specialists section uses the
   `subagent` tool.
 - `agents/` defines the four subagents. Their prompts replace OpenCode's base
@@ -331,7 +334,8 @@ OpenCode starts in `build` for quick work; `plan` is disabled in
 
 Set *Main*'s model in `agents.main.model` in `opencode.json` and the top-level
 `model` for `build`. For each subagent, replace the commented `model` line
-with an ID from `opencode models`.
+with an ID from `opencode models`. Check the model selected in the session:
+switching agents does not change an existing session's model.
 
 For the LiteLLM setup, add the
 [`opencode-plugin-litellm`](https://github.com/yuseferi/opencode-litellm)
