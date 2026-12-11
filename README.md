@@ -246,11 +246,11 @@ and [Rex's resume rules](https://www.superlogical.com/rex/docs/customize/resume-
 for the current behavior. The Lua comment links the upstream compatibility
 issue to revisit after updates.
 
-> **Personal setup:** One remote environment I use has shared network storage.
-> For HC resume failures involving unsupported no-replace rename, track
-> [herdr-core #514](https://github.com/herdrdev/herdr-core/pull/514). The fallback
-> was proposed for a CephFS failure, recheck the PR and the installed release
-> before assuming it applies.
+> One remote environment I use has shared network storage. For HC resume
+> failures involving unsupported no-replace rename, see
+> [herdr-core #514](https://github.com/herdrdev/herdr-core/pull/514).
+> The fallback was proposed for a CephFS failure. Recheck the PR and your
+> installed release before assuming it applies.
 
 ## Stay in touch
 
