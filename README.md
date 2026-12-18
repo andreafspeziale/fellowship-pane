@@ -27,6 +27,12 @@ The repository mirrors the relevant paths under `$HOME`:
 ```text
 .
 ├── .config/
+│   ├── opencode/
+│   │   ├── opencode.json
+│   │   ├── agents/
+│   │   ├── commands/
+│   │   ├── plugins/profiles/
+│   │   └── profiles/
 │   └── rex/
 │       └── pi_resume.lua
 └── .pi/
@@ -48,7 +54,7 @@ The repository mirrors the relevant paths under `$HOME`:
 
 ## Before copying anything
 
-You need [Pi](https://pi.dev) and at least one terminal backend:
+For the Pi team, you need [Pi](https://pi.dev) and at least one terminal backend:
 
 - **[Herdr Core](https://herdr.dev/core/) and the [Herdr app](https://herdr.dev/):** `hc` runs the terminals and agents while `herdr-app` provides spaces, tabs, and the window.
 - **[Rex](https://www.superlogical.com/rex):** `rex` manages sessions, windows, and blocks.
@@ -71,6 +77,10 @@ pi --list-models
 Choose the other profiles, skills, extensions, packages, and host tools you
 want to copy or adapt. Connection details, credentials, and machine-specific
 shell configuration stay outside this repository.
+
+For the [OpenCode variant](#opencode-variant), install
+[OpenCode](https://opencode.ai) v2 instead. It delegates to subagents without
+requiring a terminal backend.
 
 ## Configuration
 
@@ -97,6 +107,15 @@ compacts conversation history algorithmically with lossless recall.
 
 Leave out any package you don't want.
 
+I turn off Ponytail's always-on mode with this export in `~/.zshrc`:
+
+```sh
+export PONYTAIL_DEFAULT_MODE=off
+```
+
+Its skills stay available: *Main* and *Reviewer* load them when needed, and
+`/ponytail` enables the mode for a session.
+
 I route models through a self-hosted LiteLLM proxy for model discovery and
 routing, authentication and SSO, and usage and cost tracking. Changing a proxy
 route lets me switch models or upstream providers without changing profiles
@@ -121,9 +140,25 @@ it for your proxy:
 ```json
 {
   "defaultProvider": "litellm",
-  "defaultModel": "<model-id-exposed-by-your-proxy>"
+  "defaultModel": "<model-id-exposed-by-your-proxy>",
+  "litellm": {
+    "skills": {
+      "enabled": false
+    },
+    "mcp": {
+      "enabled": false
+    },
+    "budget": {
+      "enabled": false
+    }
+  }
 }
 ```
+
+These settings turn off three features the extension enables by default:
+LiteLLM's Skills Gateway, its MCP server, and its budget footer. In this setup,
+skills come from `.pi/agent/skills`, MCP servers are configured per agent, and
+the footer extension already shows cost.
 
 All local skills have `disable-model-invocation: true`, so Pi doesn't
 advertise them to the model. *Main* and *Reviewer* load their required local
@@ -181,6 +216,24 @@ Check the configuration and sign in:
 pi mcp list
 pi mcp login atlassian
 ```
+
+For the OpenCode variant, add the server to `mcp.servers` in
+`~/.config/opencode/opencode.json`:
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "atlassian": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v1/mcp"
+      }
+    }
+  }
+}
+```
+
+Then authenticate it with `opencode mcp auth atlassian`.
 
 Replace the *Documenter* profile if you use another issue tracker, knowledge
 base, or integration. Never commit `mcp-auth.json`.
@@ -251,6 +304,76 @@ issue to revisit after updates.
 > [herdr-core #514](https://github.com/herdrdev/herdr-core/pull/514).
 > The fallback was proposed for a CephFS failure. Recheck the PR and your
 > installed release before assuming it applies.
+
+## OpenCode variant
+
+`.config/opencode` adapts the same roles to [OpenCode](https://opencode.ai) v2.
+Here, one primary agent delegates to four subagents in child sessions rather
+than working alongside four peers in visible panes.
+
+Merge the files you want into `~/.config/opencode`. The configuration enables
+LiteLLM and Ponytail plugins; remove either entry if you don't use it.
+
+- `profiles/main.md` contains *Main*'s profile. Its Specialists section uses the
+  `subagent` tool.
+- `agents/` defines the four subagents. Their prompts replace OpenCode's base
+  prompt, so each states its own identity, works from the delegated task, and
+  returns a fixed report to *Main*.
+- `devops` fills the `ops-recon` role but also makes explicitly requested
+  operational changes, such as editing a Grafana dashboard or an Azure DevOps
+  variable group. It captures the previous state before making a change.
+- `plugins/profiles` appends the primary agent's profile to its system prompt
+  inside `<addendum>`, like `pi --append-system-prompt`. Defining *Main* as a
+  Markdown agent would replace OpenCode's base prompt instead.
+- `commands/` exposes the shared workflow skills as `/` commands. Pi and
+  OpenCode read the same skill files from `~/.pi/agent/skills`. The `pi-team`
+  launcher remains Pi-only.
+
+OpenCode starts in `build` for quick work; `plan` is disabled in
+`opencode.json`. Switch to `main` with Shift+Tab to use the team.
+
+Set *Main*'s model in `agents.main.model` in `opencode.json` and the top-level
+`model` for `build`. For each subagent, replace the commented `model` line
+with an ID from `opencode models`. Check the model selected in the session:
+switching agents does not change an existing session's model.
+
+For the LiteLLM setup, add the
+[`opencode-plugin-litellm`](https://github.com/yuseferi/opencode-litellm)
+provider settings to `opencode.json` and make the API key available to the
+background service:
+
+```json
+{
+  "providers": {
+    "litellm": {
+      "name": "LiteLLM",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "<your-litellm-url>/v1",
+        "apiKey": "{env:LITELLM_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+OpenCode's plugins run in a background service. It reads environment variables
+at startup, so exporting one in your current shell won't update a running
+service. After adding `LITELLM_API_KEY` or `PONYTAIL_DEFAULT_MODE` to your shell
+profile, open a new shell and restart the service:
+
+```sh
+opencode service restart
+```
+
+To make a variable available regardless of how the service starts, set it on
+the service itself with `opencode service set env <NAME> <value>`.
+
+## Also in my setup
+
+- [Hex](https://anoma.ly/hex): on-device voice dictation for any app.
+- [Browse](https://opencode.ai/product/browse): an MCP server that lets agents
+  use your real browser, with your tabs and logins.
 
 ## Stay in touch
 
