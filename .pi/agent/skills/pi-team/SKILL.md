@@ -12,8 +12,7 @@ to suggest it as the answer to the first question.
 
 ## Default team
 
-Model IDs share the `litellm/mantle/` prefix. These are personal defaults;
-adapt the prefix and model IDs to your provider.
+Model IDs share the `litellm/mantle/` prefix.
 
 ```text
 +------------+---------------------------+--------+
